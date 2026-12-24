@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concurs de Tapes</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="claude:search" content="Votació d'un concurs de tapes familiar de Nadal, a l'estil Kahoot. Cadascú tria el seu nom, puntua cada tapa de l'1 al 5 en quatre categories i al final es revela un podi. Fons blanc amb dibuixos a mà de cuina en grana, taronja, blau i verd fosc.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#fff;--ink:#231a18;--grana:#4a141c;--blau:#5a6fa8;--taronja:#f6a544;--verd:#2b3325;--groc:#ffd37a;--pad:20px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;color:var(--grana);text-wrap:balance}
+h2{font-size:30px}
+p{margin:0}
+img{display:block;max-width:100%;height:auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:48px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blau);outline-offset:3px}
+.go{background:var(--grana);color:#fff;font-weight:900;font-size:19px;border-radius:14px;padding:14px 22px;width:100%}
+.go:disabled{background:#e9e4e2;color:#6d6260;cursor:default}
+.alt{border:2.5px solid currentColor;border-radius:14px;padding:9px 16px;font-weight:700}
+.err{background:var(--taronja);color:var(--ink);font-weight:700;padding:14px var(--pad);border-radius:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#portada{max-width:1100px;margin:auto;display:grid;align-items:end}
+#portada img{width:100%;max-width:540px;margin:auto}
+#portada .segon{display:none}
+@media(min-width:900px){#portada{grid-template-columns:1fr 1fr}#portada .segon{display:block}}
+</style>
+<header id="portada">
+  <h1 style="display:contents"><img src="img/targeta.webp" width="1080" height="1393" alt="24, Concurs de Tapas: mans amb una cullera, un ganivet, un tirataps i una ampolla de vi"></h1>
+  <img class="segon" src="img/cuiners.webp" width="1000" height="1329" alt="">
+</header>
+
+<style>
+main{display:block}
+.w{max-width:680px;margin:auto;padding:34px var(--pad)}
+.noms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+@media(min-width:560px){.noms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.noms button{min-height:66px;border-radius:14px;color:#fff;font-weight:900;font-size:20px;padding:8px;line-height:1.15;background:var(--c)}
+.noms button.o{color:var(--ink)}
+.noms button.fet{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.noms small{display:block;font-size:14px;font-weight:700}
+.grana{background:var(--grana);color:#fff}
+.grana h2{color:#fff}
+.carta{list-style:none;margin:20px 0 0;padding:0}
+.carta li{padding:14px 0;border-top:2px solid #ffffff40}
+.carta b{display:block;font:400 20px/1.2 "Bowlby One",Impact,sans-serif;text-wrap:balance}
+.normes{display:grid;gap:26px;align-items:end}
+.normes ul{margin:14px 0 0;padding-left:20px}
+.normes li{margin-bottom:10px}
+.normes img{width:min(300px,70vw);margin:0 auto -34px}
+@media(min-width:620px){.normes{grid-template-columns:1.4fr 1fr}}
+
+/* votar */
+.cap{position:sticky;top:0;z-index:3;background:#fff;border-bottom:3px solid var(--ink)}
+.cap>div{max-width:680px;margin:auto;padding:8px var(--pad);display:flex;align-items:center;gap:8px;justify-content:space-between}
+.punts{display:flex;gap:6px}
+.punts button{width:44px;min-height:44px;border-radius:50%;font-weight:900;box-shadow:inset 0 0 0 2.5px var(--ink)}
+.punts .ple{background:var(--taronja)}
+.punts [aria-current]{background:var(--grana);color:#fff;box-shadow:none}
+.tapa{max-width:680px;margin:auto;padding:20px var(--pad);display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:14px;align-items:center;min-height:170px}
+.tapa img{max-height:140px;width:auto;margin:auto}
+.tapa h2{font-size:clamp(24px,7vw,36px);overflow-wrap:break-word}
+.tapa p{font-weight:700;margin-top:8px}
+.cat{border:0;margin:0;padding:0;background:var(--c);color:#fff}
+.cat.o{color:var(--ink)}
+.cat>div{max-width:680px;margin:auto;padding:12px var(--pad) 18px}
+.cat b{font:400 21px/1.2 "Bowlby One",Impact,sans-serif}
+.cat span{font-weight:700;font-size:15px}
+.notes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.notes button{min-height:74px;padding:0;position:relative;font:400 25px/1 "Bowlby One",Impact,sans-serif;color:var(--ink);background:url(img/barret-blanc.webp) center/contain no-repeat;transition:transform .15s}
+.notes button.on{background-image:url(img/barret-petit.webp)}
+.notes button span{color:inherit;font:inherit;display:block;padding-bottom:12px;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
+.notes button.on span{-webkit-text-stroke-color:#ffb95c}
+.notes button.just{transform:scale(1.14) rotate(-4deg)}
+.peu{max-width:680px;margin:auto;padding:20px var(--pad) 40px;display:grid;gap:12px}
+
+/* espera */
+.espera{text-align:center}
+.espera img{width:min(230px,60vw);margin:0 auto 18px}
+.espera .gran{font:400 76px/1 "Bowlby One",Impact,sans-serif;color:var(--grana);margin-top:24px}
+.espera .alt,.espera .go{margin-top:14px;width:100%}
+
+/* podi */
+.podi{min-height:100svh;display:flex;flex-direction:column;overflow:clip;position:relative}
+.dalt,.graons{position:relative;z-index:1}
+.dalt{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;padding:26px var(--pad);max-width:900px;margin:auto;width:100%}
+.dalt h2{font-size:clamp(32px,9.5vw,68px);animation:pum .6s cubic-bezier(.2,1.6,.4,1) both;overflow-wrap:break-word;max-width:100%}
+.dalt .llarg{font-size:clamp(25px,7vw,48px)}
+.dalt .lloc{background:var(--c);color:#fff;font:400 24px/1 "Bowlby One",Impact,sans-serif;padding:10px 20px 11px;border-radius:14px;margin-bottom:16px}
+.dalt .lloc.o{color:var(--ink)}
+.dalt .qui{font-weight:900;font-size:24px;margin-top:12px}
+.dalt .nota{font-weight:700;font-size:18px}
+.dalt .barret{width:130px;margin-bottom:-2px;animation:cau .8s cubic-bezier(.3,1.5,.5,1) both}
+.tambor{display:flex;justify-content:center;gap:26px;height:230px;margin-bottom:24px}
+.tambor img{height:100%;width:auto;transform-origin:50% 90%;animation:toc .34s ease-in-out infinite alternate}
+.tambor img+img{animation-delay:-.17s}
+.graons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;max-width:760px;width:100%;margin:auto auto 0}
+.graons div{text-align:center;font-weight:900;font-size:17px;line-height:1.2}
+.graons p{padding:0 6px 8px}
+.graons i{display:block;font:400 40px/1 "Bowlby One",Impact,sans-serif;color:#fff;background:var(--c);padding-top:16px;height:var(--h);animation:puja .7s ease-out both;transform-origin:bottom}
+.graons .buit i{animation:none}
+.graons .buit p{visibility:hidden}
+@keyframes pum{from{transform:scale(.4);opacity:0}}
+@keyframes cau{from{transform:translateY(-300px) rotate(-30deg)}}
+@keyframes toc{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes puja{from{transform:scaleY(.2)}}
+.conf{position:absolute;top:-30px;width:12px;height:20px;animation:conf linear infinite;pointer-events:none}
+@keyframes conf{to{transform:translateY(115vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.conf{display:none}}
+
+.taula{list-style:none;margin:22px 0 0;padding:0}
+.taula li{border-top:3px solid var(--ink);padding:16px 0 20px;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.taula .n{font:400 32px/1 "Bowlby One",Impact,sans-serif;color:var(--grana)}
+.taula b{font:400 20px/1.15 "Bowlby One",Impact,sans-serif;display:block}
+.taula .m{font:400 26px/1 "Bowlby One",Impact,sans-serif}
+.barres{grid-column:1/-1;display:grid;gap:6px;margin-top:10px}
+.barres div{display:grid;grid-template-columns:124px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:15px;font-weight:700;line-height:1.2}
+.barres i{height:16px;background:#eee7e5}.barres i::before{content:"";display:block;height:100%;width:var(--w);background:var(--c)}
+.barres span:last-child{text-align:right}
+.baixa{font-weight:900;margin-top:14px}
+#control.barra{position:sticky;bottom:0;z-index:5}
+#control.barra .w{padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));gap:10px}
+#control.barra h2{display:none}
+/* control */
+#control{background:var(--verd);color:#fff}
+#control .w{display:grid;gap:18px}
+#control h2{color:#fff}
+#control .go{background:var(--taronja);color:var(--ink)}
+#control .go:disabled{background:#4b5444;color:#e6e9e2}
+.xips{display:flex;flex-wrap:wrap;gap:8px}
+.xips button{min-height:44px;border-radius:12px;padding:4px 14px;font-weight:700;box-shadow:inset 0 0 0 2px #fff}
+.xips button.on{background:#fff;color:var(--ink)}
+#control details{border-top:2px solid #ffffff40;padding-top:14px}
+#control summary{font-weight:900;cursor:pointer;min-height:44px;font-size:18px}
+#qr{background:#fff;padding:12px;border-radius:14px;width:min(260px,100%);margin:auto}
+#qr svg{display:block;width:100%;height:auto}
+.fila{display:flex;gap:10px;flex-wrap:wrap}.fila>*{flex:1 1 140px}
+#control input{width:100%;font-size:17px;min-height:48px;border:0;border-radius:12px;padding:8px 14px;background:#fff;color:var(--ink);font-weight:700}
+.ed{display:grid;gap:10px;margin:0 0 24px}
+</style>
+<main id="app" aria-live="polite"><div class="w"><p>Parant la taula…</p></div></main>
+<section id="control" hidden></section>
+
+<script src="mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app'), ctl=$('#control');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const llista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' i '+a.at(-1);
+const mem={get(k){try{return localStorage.getItem('tapes.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('tapes.'+k,v)}catch{}},del(k){try{localStorage.removeItem('tapes.'+k)}catch{}}};
+const CATS=[['Presentació','','--blau',0],['Gust','','--groc',1],['Originalitat','','--grana',0],['Idea de conjunt','com van vestits','--paper',1]];
+const DIB=['cullera','tirataps','ganivet','ampolla','barret'];
+const COL=['--grana','--blau','--taronja','--verd'];
+const ORD=['','1r','2n','3r'], PCOL=['','--taronja','--blau','--grana'], ALT=['','190px','135px','90px'];
+
+/* ---------- on es guarden els vots ---------- */
+const GENT=['Xesca','Laia','Elisabet','Ricard','Pau','Iaia Montse','Ainet','Gerard','Cosme','Arturo','Gianca'];
+const TAPES=[{id:'supli',nom:'Suplí de Roma',equip:['Ainet']},{id:'sopa',nom:'Sopa de ceba',equip:['Gerard','Arturo']},{id:'reis',nom:"Els Reis d'Orient",equip:['Xesca']},{id:'brandada',nom:"Brandada de bacallà amb melmelada de pebrot i cruixent d'all",equip:['Cosme','Iaia Montse']},{id:'pastis',nom:'Pastís cremós de botifarra',equip:['Gianca','Laia']}];
+const T_BASE='concurs-tapes/45b43e5ed021f2ac8733e204'+(location.search==='?prova'?'-prova':'');
+const PUB={"s": {"x": "B7teo1IkKsvWrUcMRiXX3DqbcSzeSR5JGvhFUoP6Few", "y": "Ks20x7C5gkNQwsBBhYVgj_yPPTmnQ0gChF7pWXph2to"}, "d": {"x": "LP21CBSGO6SBB83Ndy-Nv87xcd87walRuO-gBKsQxuc", "y": "5C5WY33C2phIpsIys_rJsq7agRW1udnPeS5KwSEqJ-I"}};
+const SERVEIS=location.hostname==='localhost'?['ws://localhost:9001']:['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+const url=location.origin+location.pathname+location.search;
+const ale=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let dev=mem.get('dev'); if(!dev){dev=ale(12);mem.set('dev',dev)}
+let clau=mem.get('clau')||'';
+if(location.hash.startsWith('#clau-')){clau=location.hash.slice(6);mem.set('clau',clau);history.replaceState(null,'',location.pathname+location.search)}
+
+/* Xifratge: cada vot només el pot obrir la clau del Gianca, i només ella pot signar ordres. */
+const X=crypto.subtle, te=new TextEncoder(), td=new TextDecoder();
+const a64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), de64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const EC={name:'ECDH',namedCurve:'P-256'}, SG={name:'ECDSA',namedCurve:'P-256'}, SH={name:'ECDSA',hash:'SHA-256'}, AES={name:'AES-GCM',length:256};
+const jwk=(p,d)=>({kty:'EC',crv:'P-256',...p,...(d&&{d})});
+const C={async prepara(){
+    this.pd=await X.importKey('jwk',jwk(PUB.d),EC,false,[]); this.ps=await X.importKey('jwk',jwk(PUB.s),SG,false,['verify']);
+    try{const [a,b]=clau.split('.');if(b){this.ks=await X.importKey('jwk',jwk(PUB.s,a),SG,false,['sign']);this.kd=await X.importKey('jwk',jwk(PUB.d,b),EC,false,['deriveKey'])}}catch{this.ks=this.kd=null;mem.del('clau')}},
+  async tanca(o){const e=await X.generateKey(EC,true,['deriveKey']),iv=crypto.getRandomValues(new Uint8Array(12)),k=await X.deriveKey({name:'ECDH',public:this.pd},e.privateKey,AES,false,['encrypt']);
+    return{e:a64(await X.exportKey('raw',e.publicKey)),iv:a64(iv),c:a64(await X.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(o))))}},
+  async obre(m){const p=await X.importKey('raw',de64(m.e),EC,false,[]),k=await X.deriveKey({name:'ECDH',public:p},this.kd,AES,false,['decrypt']);
+    return JSON.parse(td.decode(await X.decrypt({name:'AES-GCM',iv:de64(m.iv)},k,de64(m.c))))},
+  signa:async d=>a64(await X.sign(SH,C.ks,te.encode(d))), val:(d,s)=>X.verify(SH,C.ps,de64(s),te.encode(d))};
+
+const store={
+  ctl:{v:0,fase:'vot',pas:0,tapes:TAPES,treu:[],llocs:0,podi:[],tots:null}, w:{}, vots:{}, clients:[],
+  get admin(){return !!C.ks},
+  vista(){const n=Object.keys(this.w).map(Number);return{fase:this.ctl.fase,pas:this.ctl.pas,tapes:this.ctl.tapes,gent:GENT,votat:GENT.filter((_,i)=>n.includes(i)),meus:GENT.filter((_,i)=>this.w[i]?.dev===dev),llocs:this.ctl.llocs,podi:this.ctl.podi,tots:this.ctl.tots,admin:this.admin}},
+  envia(sub,cos){ /* n'hi ha prou que un dels dos serveis ho confirmi */
+    const b=JSON.stringify(cos);
+    return new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('No hi ha connexió. Torna-ho a provar.')),9000);
+      this.clients.forEach(c=>c.publish(T_BASE+'/'+sub,b,{qos:1,retain:true},e=>{if(!e){clearTimeout(t);ok()}}))})},
+  neteja(){const treu=new Set(this.ctl.treu);for(const o of[this.w,this.vots])for(const i in o)if(treu.has(o[i].id))delete o[i];
+    for(const n of GENT){const m=JSON.parse(mem.get('meu.'+n)||'null');if(m&&treu.has(m.id))mem.del('meu.'+n)}},
+  async rep(tema,cos){
+    let m;try{m=JSON.parse(td.decode(cos))}catch{return}
+    if(tema.endsWith('/ctl')){
+      if(typeof m.d!=='string'||!(await C.val(m.d,m.s).catch(()=>false)))return;
+      const d=JSON.parse(m.d);if(d.v<=this.ctl.v)return;this.ctl=d;mem.set('ctl',JSON.stringify(m));this.neteja();return this.avisa()}
+    const i=+tema.split('/').pop();
+    if(!GENT[i]||typeof m.id!=='string'||typeof m.dev!=='string'||this.ctl.treu.includes(m.id))return;
+    const a=this.w[i];if(a&&(a.dev!==m.dev||a.ts>=m.ts))return;
+    if(this.admin){let x;try{x=await C.obre(m)}catch{return}
+      if(x.i!==i||x.id!==m.id||x.dev!==m.dev||!x.notes||Object.values(x.notes).some(n=>!Array.isArray(n)||n.length!==4||n.some(v=>!Number.isInteger(v)||v<1||v>5)))return;
+      this.vots[i]={id:m.id,dev:m.dev,ts:m.ts,notes:x.notes};mem.set('vots',JSON.stringify(this.vots))}
+    this.w[i]={id:m.id,dev:m.dev,ts:m.ts};this.avisa()},
+  avisa(){if(this.llest)this.fn(this.vista())},
+  async engega(fn,mal){this.fn=fn;
+    if(!X){app.innerHTML='<div class="w"><h2>Obre-la al navegador</h2><p style="margin-top:12px">Aquest visor no pot xifrar els vots. Obre l\'enllaç amb Chrome o Safari.</p></div>';return}
+    await C.prepara();
+    const g=JSON.parse(mem.get('ctl')||'null');if(g)await this.rep('/ctl',te.encode(JSON.stringify(g)));
+    if(this.admin){this.vots=JSON.parse(mem.get('vots')||'{}');for(const i in this.vots){const v=this.vots[i];this.w[i]={id:v.id,dev:v.dev,ts:v.ts}}}
+    this.neteja();
+    let cua=Promise.resolve(), primer=true; setTimeout(()=>{if(primer)mal(true)},9000);
+    for(const u of SERVEIS){const c=mqtt.connect(u,{clientId:'ct'+ale(9),clean:true,keepalive:30,reconnectPeriod:2500,connectTimeout:9000});this.clients.push(c);
+      c.on('message',(t,b)=>{cua=cua.then(()=>this.rep(t,b)).catch(()=>{})});
+      c.on('error',()=>{});
+      c.on('connect',()=>c.subscribe([T_BASE+'/ctl',T_BASE+'/vot/+'],{qos:1},()=>setTimeout(async()=>{
+        await cua; if(primer){primer=false;this.llest=true;this.avisa()}
+        /* si el servei ha perdut res, cada mòbil hi torna a posar el que sap */
+        const g=mem.get('ctl');if(g&&JSON.parse(JSON.parse(g).d).v===this.ctl.v)c.publish(T_BASE+'/ctl',g,{qos:1,retain:true});
+        GENT.forEach((n,i)=>{const m=mem.get('meu.'+n);if(m&&this.w[i]?.id!==JSON.parse(m).id&&(!this.w[i]||this.w[i].dev===dev))c.publish(T_BASE+'/vot/'+i,m,{qos:1,retain:true})})
+      },1300)))}
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.clients.forEach(c=>{if(!c.connected)c.reconnect()})})},
+  async vota(nom,notes){const i=GENT.indexOf(nom),id=ale(8),ts=Date.now(),m={id,dev,ts,...await C.tanca({i,id,dev,notes})};
+    if(this.ctl.fase!=='vot')throw new Error('La votació ja està tancada.');
+    if(this.w[i]&&this.w[i].dev!==dev)throw new Error('Ja hi ha un vot de '+nom+' fet des d\'un altre mòbil.');
+    await this.envia('vot/'+i,m);mem.set('meu.'+nom,JSON.stringify(m));await this.rep('/vot/'+i,te.encode(JSON.stringify(m)));return this.vista()},
+  classifica(tapes){
+    const f=[];for(const t of tapes){const n=Object.entries(this.vots).filter(([i,x])=>x.notes[t.id]&&!t.equip.includes(GENT[i])).map(([,x])=>x.notes[t.id]);
+      if(n.length){const cat=[0,1,2,3].map(k=>n.reduce((a,b)=>a+b[k],0)/n.length);f.push({nom:t.nom,equip:t.equip,cat,nota:cat.reduce((a,b)=>a+b)/4})}}
+    const igual=(a,b)=>Math.abs(a.nota-b.nota)<1e-6&&Math.abs(a.cat[1]-b.cat[1])<1e-6;
+    f.sort((a,b)=>Math.abs(b.nota-a.nota)>1e-6?b.nota-a.nota:b.cat[1]-a.cat[1]);
+    const g=[];for(const x of f){const u=g.at(-1);u&&igual(u.tapes[0],x)?u.tapes.push(x):g.push({lloc:g.length+1,tapes:[x]})}return g},
+  async mana(o){
+    const n={...this.ctl};
+    if(o.op==='tapes')n.tapes=o.tapes;
+    if(o.op==='esborra')n.treu=[...n.treu,this.w[GENT.indexOf(o.nom)]?.id].filter(Boolean);
+    if(o.op==='zero'){n.treu=[...n.treu,...Object.values(this.w).map(x=>x.id)];o={op:'fase',fase:'vot',pas:0}}
+    if(o.op==='fase'){n.fase=o.fase;n.pas=o.pas;const g=o.fase==='podi'?this.classifica(n.tapes):[],p=g.slice(0,3);
+      n.llocs=p.length;n.podi=o.pas?p.slice(Math.max(0,p.length-o.pas)):[];n.tots=o.fase==='podi'&&p.length&&o.pas>=p.length?g:null}
+    n.v=Math.max(this.ctl.v+1,Date.now());const d=JSON.stringify(n),m={d,s:await C.signa(d)};
+    await this.envia('ctl',m);await this.rep('/ctl',te.encode(JSON.stringify(m)));return this.vista()}};
+
+/* ---------- estat de la pantalla ---------- */
+let S=null, ultim='', vista='inici', jo='', notes={}, i=0, avis='', segur='', edita=null, enviant=false;
+const meves=()=>S.tapes.filter(t=>!t.equip.includes(jo));
+const plena=t=>{const n=notes[t.id];return n&&[0,1,2,3].every(k=>n[k])};
+function rep(d){const s=JSON.stringify(d);if(s===ultim)return;const abans=S;S=d;ultim=s;
+  if(S.fase==='podi'&&(abans?.fase!=='podi'||abans.pas!==S.pas)){edita=null;pinta();scrollTo(0,0);return}
+  if(abans?.fase==='podi'&&S.fase==='vot')vista='inici';
+  if(vista==='vota'&&abans&&JSON.stringify(abans.tapes)===JSON.stringify(S.tapes)&&S.fase==='vot')return pintaControl();
+  pinta()}
+async function fes(p){if(enviant)return false;enviant=true;try{rep(await p());avis='';return true}catch(e){avis=e.message==='Failed to fetch'?'No hi ha connexió. Torna-ho a provar.':(e.message||'No ha funcionat. Torna-ho a provar.');return false}finally{enviant=false}}
+
+function pinta(){
+  $('#portada').hidden=S.fase==='podi'||vista!=='inici';
+  app.innerHTML=S.fase==='podi'?podi():vista==='vota'?votar():vista==='gracies'?gracies():inici();
+  pintaControl()}
+const err=()=>avis?`<p class="err" role="alert">${esc(avis)}</p>`:'';
+
+function inici(){return `
+<div class="w" style="padding-top:18px"><h2>Qui ets?</h2>
+<p style="margin-top:6px">Toca el teu nom i puntua les tapes. Pots anar votant mentre les tastes.</p>${S.admin?'<button class="alt" data-control style="width:100%;margin-top:14px">Ves al control del Gianca</button>':''}${err()}
+<div class="noms">${S.gent.map((n,k)=>{const f=S.votat.includes(n),c=COL[k%4];return `<button data-nom="${esc(n)}" style="--c:var(${c})" class="${f?'fet':c==='--taronja'?'o':''}">${esc(n)}${f?'<small>ja ha votat</small>':mem.get('n.'+n)?'<small>a mitges</small>':''}</button>`}).join('')}</div></div>
+<div class="grana"><div class="w"><h2>Carta de tapes</h2><ul class="carta">${S.tapes.map(t=>`<li><b>${esc(t.nom)}</b>${esc(llista(t.equip))}</li>`).join('')}</ul></div></div>
+<div class="w normes"><div><h2>Normes</h2><ul>
+<li>Cada equip porta una tapa, i tots els comensals l'han de poder provar.</li>
+<li>Cal demostrar amb fotos o un vídeo-muntatge que tot l'equip ha cuinat. Es veurà aquesta nit.</li>
+<li>Els equips van conjuntats amb un color o un accessori: jersei, gorra, corbata, el que sigui!</li>
+<li>Es valora de l'1 al 5 la presentació, el gust, l'originalitat i la idea de conjunt. La tapa pròpia no es vota.</li>
+</ul></div><img src="img/cuiners.webp" width="1000" height="1329" alt="Dos cuiners amb ulleres; ella porta un barret de xef taronja"></div>`}
+
+function votar(){
+  const T=meves(); i=Math.min(i,T.length-1); const t=T[i], n=notes[t.id]||[], falten=T.filter(x=>!plena(x)).length, k=S.tapes.indexOf(t);
+  return `<div class="cap"><div><button data-surt class="alt" style="padding:4px 12px;min-height:44px" aria-label="Torna a l'inici">${esc(jo)} ✕</button><div class="punts">${T.map((x,j)=>`<button data-ves="${j}" class="${plena(x)?'ple':''}" ${j===i?'aria-current="step"':''} aria-label="Tapa ${j+1}: ${esc(x.nom)}">${j+1}</button>`).join('')}</div></div></div>
+<div class="tapa"><div><h2 ${t.nom.length>40?'style="font-size:23px"':''}>${esc(t.nom)}</h2><p>${esc(llista(t.equip))}</p></div><img src="img/${DIB[k%5]}.webp" alt=""></div>
+${CATS.map(([nom,sub,c,o],q)=>`<fieldset class="cat ${o?'o':''}" style="--c:var(${c})"><div><b>${nom}</b> <span>${sub}</span><div class="notes" role="group" aria-label="${nom}">${[1,2,3,4,5].map(v=>`<button data-q="${q}" data-v="${v}" aria-pressed="${n[q]===v}" class="${n[q]>=v?'on':''}"><span>${v}</span></button>`).join('')}</div></div></fieldset>`).join('')}
+<div class="peu">${err()}<button class="go" id="seg"></button></div>`}
+function boto(){const b=$('#seg');if(!b)return;const T=meves(),falten=T.filter(x=>!plena(x)).length,p=plena(T[i]);
+  b.textContent=!falten?'Envia els meus vots':p?'Següent tapa':'Puntua les quatre categories'; b.disabled=!p&&falten>0}
+
+function gracies(){const m=S.gent.filter(n=>!S.votat.includes(n));return `<div class="w espera"><img src="img/ampolla.webp" alt=""><h2>Vot enviat, ${esc(jo)}!</h2>
+<p style="margin-top:10px">Guarda el secret fins al final.</p><p class="gran">${S.votat.length} de ${S.gent.length}</p><p>${m.length?'Falten '+esc(llista(m)):'Ja ha votat tothom! Falta la revelació.'}</p>
+<button class="go" data-surt>${m.length?'Vota una altra persona':'Torna a l\'inici'}</button>${S.meus.includes(jo)?'<button class="alt" data-canvia>Canvia el meu vot</button>':''}</div>`}
+
+function podi(){
+  const P=S.podi, nou=P[0], G=Object.fromEntries(P.map(p=>[p.lloc,p]));
+  const c=nou&&PCOL[nou.lloc];
+  const dalt=!nou?`<div class="tambor"><img src="img/cullera.webp" alt=""><img src="img/ganivet.webp" alt=""></div><h2>Redoble de culleres!</h2><p class="qui">El Gianca està a punt de revelar el podi</p>`
+   :`${nou.lloc===1?'<img class="barret" src="img/barret.webp" alt="">':''}<p class="lloc ${nou.lloc===1?'o':''}" style="--c:var(${c})">${ORD[nou.lloc]} lloc${nou.tapes.length>1?', empat!':''}</p>${nou.tapes.map(t=>`<h2 class="${t.nom.length>30||nou.tapes.length>1?'llarg':''}">${esc(t.nom)}</h2><p class="qui">${esc(llista(t.equip))}</p><p class="nota">${num(t.nota,2)} de 5</p>`).join('')}${S.tots?'<p class="baixa">Baixa per veure tota la classificació</p>':''}`;
+  const conf=nou?.lloc===1?Array.from({length:44},(_,k)=>`<span class="conf" style="left:${(k*37)%100}%;background:var(${COL[k%4]});animation-duration:${3+(k*7%30)/10}s;animation-delay:-${(k*13%50)/10}s"></span>`).join(''):'';
+  return `<div class="podi">${conf}<div class="dalt">${dalt}</div><div class="graons">${[2,1,3].map(l=>`<div class="${G[l]?'':'buit'}" style="--c:var(${PCOL[l]});--h:${ALT[l]}"><p>${G[l]?G[l].tapes.map(t=>esc(llista(t.equip))).join('<br>'):'?'}</p><i ${l===1?'style="color:var(--ink)"':''}>${l}</i></div>`).join('')}</div></div>${taula()}`}
+const num=(x,d)=>x.toLocaleString('ca',{minimumFractionDigits:d,maximumFractionDigits:d});
+const taula=()=>S.tots?`<div class="w"><h2>Classificació</h2><ol class="taula">${S.tots.flatMap(g=>g.tapes.map(t=>`<li><span class="n">${g.lloc}</span><div><b>${esc(t.nom)}</b>${esc(llista(t.equip))}</div><span class="m">${num(t.nota,2)}</span><div class="barres">${CATS.map(([n],k)=>`<div><span>${n}</span><i style="--w:${t.cat[k]*20}%;--c:var(${['--blau','--taronja','--grana','--verd'][k]})"></i><span>${num(t.cat[k],1)}</span></div>`).join('')}</div></li>`)).join('')}</ol></div>`:'';
+
+/* ---------- control del Gianca ---------- */
+function pintaControl(){
+  ctl.hidden=!S.admin||(vista==='vota'&&S.fase==='vot'); if(ctl.hidden||edita)return edita&&!ctl.hidden?pintaEditor():null;
+  const obert=[...ctl.querySelectorAll('details[open]')].map(d=>d.id), m=S.gent.filter(n=>!S.votat.includes(n));
+  ctl.classList.toggle('barra',S.fase==='podi');
+  let h;
+  if(S.fase==='podi'){const q=S.llocs-S.pas;
+    h=`<h2>Control del Gianca</h2>${q>0?`<button class="go" data-pas="${S.pas+1}">Revela el ${ORD[q]} lloc</button>`:'<p>Ja està tot revelat. Bon Nadal!</p>'}<div class="fila">${S.pas?`<button class="alt" data-pas="${S.pas-1}">Un pas enrere</button>`:''}<button class="alt" data-obre>Reobre la votació</button></div>`}
+  else h=`<h2>Control del Gianca</h2><p>Han votat <b>${S.votat.length} de ${S.gent.length}</b>. ${m.length?'Falten '+esc(llista(m))+'.':'Ja hi són tots.'}</p>
+<button class="go" data-tanca ${S.votat.length?'':'disabled'}>${segur==='tanca'?`Falten ${m.length} vots. Toca un altre cop per tancar`:'Tanca la votació i comença el podi'}</button>
+${`<div id="qr" role="img" aria-label="Codi QR per votar"></div><button class="alt" data-copia>Copia l'enllaç per votar</button>`}
+<button class="alt" data-edita>Canvia tapes o equips</button>
+${S.votat.length?`<details id="dv"><summary>Esborra un vot</summary><p style="margin-bottom:10px">Toca el nom dues vegades. Podrà tornar a votar.</p><div class="xips">${S.votat.map(n=>`<button data-treu="${esc(n)}">${segur==='v'+n?'Segur? ':''}${esc(n)}</button>`).join('')}</div></details>`:''}
+${'<details id="dm"><summary>Porta el control a un altre mòbil</summary><p>Copia aquest enllaç només per a tu: qui el tingui pot revelar el podi.</p><button class="alt" style="width:100%;margin-top:10px" data-copiaclau>Copia l\'enllaç de control</button></details>'}
+<details id="dz"><summary>Comença de zero</summary><button class="alt" style="width:100%" data-zero>${segur==='zero'?'Segur? Toca per esborrar tots els vots':'Esborra tots els vots'}</button></details>`;
+  ctl.innerHTML=`<div class="w">${err()}${h}</div>`;
+  obert.forEach(x=>{const d=document.getElementById(x);if(d)d.open=true});
+  const q=$('#qr'); if(q){if(window.qrcode){const c=qrcode(0,'M');c.addData(url);c.make();q.innerHTML=c.createSvgTag({cellSize:4,margin:0,scalable:true})}else q.hidden=true}}
+addEventListener('load',()=>S&&pintaControl());
+function pintaEditor(){ctl.innerHTML=`<div class="w"><h2>Tapes i equips</h2>${err()}<div>${edita.map((t,k)=>`<div class="ed"><label>Tapa ${k+1}<input id="tapa-${k}" data-tn="${k}" value="${esc(t.nom)}" maxlength="120"></label><div class="xips">${S.gent.map(n=>`<button data-tk="${k}" data-tp="${esc(n)}" aria-pressed="${t.equip.includes(n)}" class="${t.equip.includes(n)?'on':''}">${esc(n)}</button>`).join('')}</div>${edita.length>1?`<button class="alt" data-tx="${k}">Treu aquesta tapa</button>`:''}</div>`).join('')}</div>
+<button class="alt" data-tmes>Afegeix una tapa</button><button class="go" data-tdesa>Desa els canvis</button><button class="alt" data-tno>No canviïs res</button></div>`}
+
+/* ---------- tocs ---------- */
+document.addEventListener('input',e=>{const k=e.target.dataset?.tn;if(k!=null&&edita)edita[k].nom=e.target.value});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b||!S)return; const d=b.dataset, abans=segur; segur='';
+  if(d.nom){jo=d.nom;avis='';
+    if(S.votat.includes(jo)&&!S.meus.includes(jo)){avis=`Ja hi ha un vot de ${jo} fet des d'un altre mòbil. Si és un error, el Gianca el pot esborrar.`;pinta();$('.err')?.scrollIntoView({block:'center'});return}
+    if(S.votat.includes(jo)){vista='gracies'}else obreVot()
+    pinta();boto();scrollTo(0,0)}
+  else if('control' in d){ctl.scrollIntoView({behavior:'smooth'})}
+  else if('surt' in d){vista='inici';avis='';pinta();scrollTo(0,0)}
+  else if('canvia' in d){obreVot();pinta();boto();scrollTo(0,0)}
+  else if(d.ves!=null){i=+d.ves;avis='';pinta();boto();scrollTo(0,0)}
+  else if(d.q!=null){const t=meves()[i];(notes[t.id]??=[0,0,0,0])[d.q]=+d.v;mem.set('n.'+jo,JSON.stringify(notes));
+    b.parentNode.querySelectorAll('button').forEach(x=>{const v=+x.dataset.v;x.classList.toggle('on',v<=+d.v);x.classList.toggle('just',x===b);x.setAttribute('aria-pressed',x===b)});
+    const p=document.querySelectorAll('.punts button')[i];p?.classList.toggle('ple',!!plena(t));boto()}
+  else if(b.id==='seg'){const T=meves(),f=T.findIndex(x=>!plena(x));
+    if(f>=0){const s=T.findIndex((x,j)=>j>i&&!plena(x));i=s>=0?s:f;pinta();boto();scrollTo(0,0);return}
+    b.disabled=true;b.textContent='Enviant…';const n=Object.fromEntries(T.map(x=>[x.id,notes[x.id]]));
+    if(await fes(()=>store.vota(jo,n))){mem.set('fet.'+jo,JSON.stringify(n));mem.del('n.'+jo);vista='gracies'}
+    pinta();boto();if(!avis)scrollTo(0,0);else $('.err')?.scrollIntoView({block:'center'})}
+  else if(d.pas!=null){await fes(()=>store.mana({op:'fase',fase:'podi',pas:+d.pas}));pintaControl()}
+  else if('tanca' in d){if(S.votat.length<S.gent.length&&abans!=='tanca'){segur='tanca';return pintaControl()}vista='inici';await fes(()=>store.mana({op:'fase',fase:'podi',pas:0}));pintaControl()}
+  else if('obre' in d){await fes(()=>store.mana({op:'fase',fase:'vot',pas:0}));pintaControl()}
+  else if(d.treu){if(abans!=='v'+d.treu){segur='v'+d.treu;return pintaControl()}await fes(()=>store.mana({op:'esborra',nom:d.treu}));pintaControl()}
+  else if('zero' in d){if(abans!=='zero'){segur='zero';return pintaControl()}await fes(()=>store.mana({op:'zero'}));pintaControl()}
+  else if('copia' in d||'copiaclau' in d){const u=url+('copiaclau' in d?'#clau-'+clau:'');try{await navigator.clipboard.writeText(u);b.textContent='Copiat!'}catch{b.textContent=u}}
+  else if('edita' in d){edita=S.tapes.map(t=>({...t,equip:[...t.equip]}));pintaEditor();ctl.scrollIntoView()}
+  else if(d.tk!=null){const q=edita[d.tk].equip,j=q.indexOf(d.tp);j<0?q.push(d.tp):q.splice(j,1);b.classList.toggle('on',j<0);b.setAttribute('aria-pressed',j<0)}
+  else if(d.tx!=null){edita.splice(+d.tx,1);pintaEditor()}
+  else if('tmes' in d){edita.push({id:'t'+Date.now().toString(36),nom:'',equip:[]});pintaEditor();$('#tapa-'+(edita.length-1)).focus()}
+  else if('tdesa' in d){const T=edita.filter(t=>t.nom.trim());if(await fes(()=>store.mana({op:'tapes',tapes:T}))){edita=null;pinta()}else pintaEditor()}
+  else if('tno' in d){edita=null;pintaControl()}
+});
+function obreVot(){notes={};try{notes=JSON.parse(mem.get('n.'+jo)||mem.get('fet.'+jo)||'{}')||{}}catch{}i=Math.max(0,meves().findIndex(t=>!plena(t)));vista='vota';if(!meves().length){vista='inici';avis='No hi ha cap tapa per votar.'}}
+
+store.engega(rep,mal=>{if(mal&&!S)app.innerHTML='<div class="w"><h2>No hi ha connexió</h2><p style="margin-top:12px">Es torna a provar sol. Si no va, comprova el wifi o les dades i torna a obrir l\'enllaç.</p></div>'});
+}
+</script>
+</body>
+</html>
