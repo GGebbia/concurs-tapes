@@ -63,8 +63,9 @@ main{display:block}
 /* votar */
 .cap{position:sticky;top:0;z-index:3;background:#fff;border-bottom:3px solid var(--ink)}
 .cap>div{max-width:680px;margin:auto;padding:8px var(--pad);display:flex;align-items:center;gap:8px;justify-content:space-between}
-.punts{display:flex;gap:6px}
-.punts button{width:44px;min-height:44px;border-radius:50%;font-weight:900;box-shadow:inset 0 0 0 2.5px var(--ink)}
+.cap .alt{white-space:nowrap;font-size:16px}
+.punts{display:flex;gap:4px}
+.punts button{width:clamp(34px,10.4vw,44px);min-height:44px;border-radius:50%;font-weight:900;box-shadow:inset 0 0 0 2.5px var(--ink)}
 .punts .ple{background:var(--taronja)}
 .punts [aria-current]{background:var(--grana);color:#fff;box-shadow:none}
 .tapa{max-width:680px;margin:auto;padding:20px var(--pad);display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:14px;align-items:center;min-height:170px}
@@ -160,13 +161,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const llista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' i '+a.at(-1);
 const PRE=location.search==='?prova'?'prova.':'tapes.', mem={get(k){try{return localStorage.getItem(PRE+k)}catch{return null}},set(k,v){try{localStorage.setItem(PRE+k,v)}catch{}},del(k){try{localStorage.removeItem(PRE+k)}catch{}}};
 const CATS=[['Presentació','','--blau',0],['Gust','','--groc',1],['Originalitat','','--grana',0],['Idea de conjunt','com van vestits','--paper',1]];
-const DIB=['cullera','tirataps','ganivet','ampolla','barret'];
+const DIB=['cullera','tirataps','ganivet','ampolla','barret','cuiners'];
 const COL=['--grana','--blau','--taronja','--verd'];
 const ORD=['','1r','2n','3r'], PCOL=['','--taronja','--blau','--grana'], ALT=['','190px','135px','90px'];
 
 /* ---------- on es guarden els vots ---------- */
 const GENT=['Xesca','Laia','Elisabet','Ricard','Pau','Iaia Montse','Ainet','Gerard','Cosme','Arturo','Gianca'];
-const TAPES=[{id:'supli',nom:'Suplí de Roma',equip:['Ainet']},{id:'sopa',nom:'Sopa de ceba',equip:['Gerard','Arturo']},{id:'reis',nom:"Els Reis d'Orient",equip:['Xesca']},{id:'brandada',nom:"Brandada de bacallà amb melmelada de pebrot i cruixent d'all",equip:['Cosme','Iaia Montse']},{id:'pastis',nom:'Pastís cremós de botifarra',equip:['Gianca','Laia']}];
+const TAPES=[{id:'supli',nom:'Suplí de Roma',equip:['Ainet']},{id:'sopa',nom:'Sopa de ceba',equip:['Gerard','Arturo']},{id:'reis',nom:"Els Reis d'Orient",equip:['Xesca']},{id:'brandada',nom:"Brandada de bacallà amb melmelada de pebrot i cruixent d'all",equip:['Cosme','Iaia Montse']},{id:'pastis',nom:'Pastís cremós de botifarra',equip:['Gianca','Laia']},{id:'bombes',nom:'Bombes de gust de xampinyó',equip:['Elisabet','Pau','Ricard']}];
+const TV=2; /* versió de la carta: una carta nova del codi substitueix la que corri pels mòbils */
 const T_BASE='concurs-tapes/45b43e5ed021f2ac8733e204'+(location.search==='?prova'?'-prova':'');
 const PUB={"s": {"x": "B7teo1IkKsvWrUcMRiXX3DqbcSzeSR5JGvhFUoP6Few", "y": "Ks20x7C5gkNQwsBBhYVgj_yPPTmnQ0gChF7pWXph2to"}, "d": {"x": "LP21CBSGO6SBB83Ndy-Nv87xcd87walRuO-gBKsQxuc", "y": "5C5WY33C2phIpsIys_rJsq7agRW1udnPeS5KwSEqJ-I"}};
 const SERVEIS=location.hostname==='localhost'?['ws://localhost:9001']:['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
@@ -194,7 +196,7 @@ const C={async prepara(){
    de tot (vots xifrats i ordres signades) i, amb «hola», es passen el que els falti. */
 const ESPERA=location.hostname==='localhost'?4000:9000;
 const store={
-  ctl:{v:0,ep:0,fase:'vot',pas:0,tapes:TAPES,treu:[],llocs:0,podi:[],tots:null}, ctlraw:null, w:{}, vots:{}, clients:[], vist:{}, teGianca:new Set(), jo:ale(6), fils:{},
+  ctl:{v:0,ep:0,tv:TV,fase:'vot',pas:0,tapes:TAPES,treu:[],llocs:0,podi:[],tots:null}, ctlraw:null, w:{}, vots:{}, clients:[], vist:{}, teGianca:new Set(), jo:ale(6), fils:{},
   get admin(){return !!C.ks},
   vista(){return{fase:this.ctl.fase,pas:this.ctl.pas,ep:this.ctl.ep,tapes:this.ctl.tapes,gent:GENT,votat:GENT.filter((_,i)=>this.w[i]),meus:GENT.filter((_,i)=>this.w[i]?.dev===dev),
     rebuts:GENT.filter((_,i)=>this.w[i]&&this.teGianca.has(this.w[i].id)),llocs:this.ctl.llocs,podi:this.ctl.podi,tots:this.ctl.tots,admin:this.admin}},
@@ -211,7 +213,7 @@ const store={
       if(typeof m.d!=='string')return;const d=JSON.parse(m.d);this.vist['c'+d.v]=Date.now();
       if(d.v<=this.ctl.v||!(await C.val(m.d,m.s).catch(()=>false)))return;
       if(d.ep!==this.ctl.ep&&this.ctl.v)GENT.forEach(n=>{mem.del('n.'+n);mem.del('fet.'+n)});
-      this.ctl=d;this.ctlraw=m;mem.set('ctl',JSON.stringify(m));this.neteja();return this.avisa()}
+      if(d.tv!==TV)d.tapes=TAPES;this.ctl=d;this.ctlraw=m;mem.set('ctl',JSON.stringify(m));this.neteja();return this.avisa()}
     const i=+sub.slice(4);
     if(!GENT[i]||typeof m.id!=='string'||typeof m.dev!=='string'||typeof m.ts!=='number'||typeof m.t0!=='number'||typeof m.c!=='string'||m.c.length>6000)return;
     this.vist[m.id]=Date.now(); if(!this.viu(m))return;
@@ -252,7 +254,7 @@ const store={
     f.sort((a,b)=>Math.abs(b.nota-a.nota)>1e-6?b.nota-a.nota:b.cat[1]-a.cat[1]);
     const g=[];for(const x of f){const u=g.at(-1);u&&igual(u.tapes[0],x)?u.tapes.push(x):g.push({lloc:g.length+1,tapes:[x]})}return g},
   async mana(o){
-    const n={...this.ctl};
+    const n={...this.ctl,tv:TV};
     if(o.op==='tapes')n.tapes=o.tapes;
     if(o.op==='esborra')n.treu=[...n.treu,this.w[GENT.indexOf(o.nom)]?.id].filter(Boolean);
     if(o.op==='zero'){n.ep=Date.now();n.treu=[];o={op:'fase',fase:'vot',pas:0}}
@@ -293,9 +295,9 @@ function inici(){return `
 function votar(){
   const T=meves(); i=Math.min(i,T.length-1); const t=T[i], n=notes[t.id]||[], falten=T.filter(x=>!plena(x)).length, k=S.tapes.indexOf(t);
   return `<div class="cap"><div><button data-surt class="alt" style="padding:4px 12px;min-height:44px" aria-label="Torna a l'inici">${esc(jo)} ✕</button><div class="punts">${T.map((x,j)=>`<button data-ves="${j}" class="${plena(x)?'ple':''}" ${j===i?'aria-current="step"':''} aria-label="Tapa ${j+1}: ${esc(x.nom)}">${j+1}</button>`).join('')}</div></div></div>
-<div class="tapa"><div><h2 ${t.nom.length>40?'style="font-size:23px"':''}>${esc(t.nom)}</h2><p>${esc(llista(t.equip))}</p></div><img src="img/${DIB[k%5]}.webp" alt=""></div>
+<div class="tapa"><div><h2 ${t.nom.length>40?'style="font-size:23px"':''}>${esc(t.nom)}</h2><p>${esc(llista(t.equip))}</p></div><img src="img/${DIB[k%6]}.webp" alt=""></div>
 ${CATS.map(([nom,sub,c,o],q)=>`<fieldset class="cat ${o?'o':''}" style="--c:var(${c})"><div><b>${nom}</b> <span>${sub}</span><div class="notes" role="group" aria-label="${nom}">${[1,2,3,4,5].map(v=>`<button data-q="${q}" data-v="${v}" aria-pressed="${n[q]===v}" class="${n[q]>=v?'on':''}"><span>${v}</span></button>`).join('')}</div></div></fieldset>`).join('')}
-<div class="peu">${err()}<button class="go" id="seg"></button></div>`}
+<div class="peu">${err()}<button class="go" id="seg"></button>${T.length<S.tapes.length?`<p style="text-align:center">La tapa del teu equip no surt: no es pot votar.</p>`:''}</div>`}
 function boto(){const b=$('#seg');if(!b)return;const T=meves(),falten=T.filter(x=>!plena(x)).length,p=plena(T[i]);
   b.textContent=!falten?'Envia els meus vots':p?'Següent tapa':'Puntua les quatre categories'; b.disabled=!p&&falten>0}
 
