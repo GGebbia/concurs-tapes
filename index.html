@@ -78,6 +78,7 @@ main{display:block}
 .cat b{font:400 21px/1.2 "Bowlby One",Impact,sans-serif}
 .cat span{font-weight:700;font-size:15px}
 .notes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.quivota{font-weight:900;font-size:18px;margin-top:10px}.quivota+.notes{margin-top:2px}
 .notes button{min-height:74px;padding:0;position:relative;font:400 25px/1 "Bowlby One",Impact,sans-serif;color:var(--ink);background:url(img/barret-blanc.webp) center/contain no-repeat;transition:transform .15s}
 .notes button.on{background-image:url(img/barret-petit.webp)}
 .notes button span{color:inherit;font:inherit;display:block;padding-bottom:12px;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
@@ -88,7 +89,7 @@ main{display:block}
 /* espera */
 .espera{text-align:center}
 .espera img{width:min(230px,60vw);margin:0 auto 18px}
-.espera .gran{font:400 76px/1 "Bowlby One",Impact,sans-serif;color:var(--grana);margin-top:24px}
+.espera .gran{font:400 min(60px,15vw)/1 "Bowlby One",Impact,sans-serif;color:var(--grana);margin-top:24px}
 .espera .alt,.espera .go{margin-top:14px;width:100%}
 
 /* podi */
@@ -264,9 +265,11 @@ const store={
     await this.diu('ctl',m);await this.rep('ctl',m);return this.vista()}};
 
 /* ---------- estat de la pantalla ---------- */
-let S=null, ultim='', vista='inici', jo='', notes={}, i=0, avis='', segur='', edita=null, enviant=false;
-const meves=()=>S.tapes.filter(t=>!t.equip.includes(jo));
-const plena=t=>{const n=notes[t.id];return n&&[0,1,2,3].every(k=>n[k])};
+let S=null, ultim='', vista='inici', qui=[], notes={}, i=0, avis='', segur='', edita=null, enviant=false;
+/* qui = qui vota en aquesta pantalla. La iaia no té mòbil: vota junt amb el Cosme. */
+const JUNTS=['Cosme','Iaia Montse'], nomsQui=()=>llista(qui);
+const meves=()=>S.tapes.filter(t=>!qui.some(p=>t.equip.includes(p)));
+const plena=t=>qui.every(p=>{const n=notes[p]?.[t.id];return n&&[0,1,2,3].every(k=>n[k])});
 function rep(d){const s=JSON.stringify(d);if(s===ultim)return;const abans=S;S=d;ultim=s;
   if(S.fase==='podi'&&(abans?.fase!=='podi'||abans.pas!==S.pas)){edita=null;pinta();scrollTo(0,0);return}
   if((abans?.fase==='podi'&&S.fase==='vot')||(abans&&abans.ep!==S.ep)){vista='inici';notes={};avis=''}
@@ -283,7 +286,7 @@ const err=()=>avis?`<p class="err" role="alert">${esc(avis)}</p>`:'';
 function inici(){return `
 <div class="w" style="padding-top:18px"><h2>Qui ets?</h2>
 <p style="margin-top:6px">Toca el teu nom i puntua les tapes. Pots anar votant mentre les tastes.</p>${S.admin?'<button class="alt" data-control style="width:100%;margin-top:14px">Ves al control del Gianca</button>':''}${err()}
-<div class="noms">${S.gent.map((n,k)=>{const f=S.votat.includes(n),c=COL[k%4];return `<button data-nom="${esc(n)}" style="--c:var(${c})" class="${f?'fet':c==='--taronja'?'o':''}">${esc(n)}${f?'<small>ja ha votat</small>':mem.get('n.'+n)?'<small>a mitges</small>':''}</button>`}).join('')}</div></div>
+<div class="noms">${[...S.gent.filter(n=>!JUNTS.includes(n)).map(n=>[n]),JUNTS].map((g,k)=>{const f=g.every(n=>S.votat.includes(n)),c=COL[k%4],n=llista(g);return `<button data-nom="${esc(g.join('+'))}" style="--c:var(${c})${g.length>1?';grid-column:1/-1':''}" class="${f?'fet':c==='--taronja'?'o':''}">${esc(n)}${f?`<small>${g.length>1?'ja han votat':'ja ha votat'}</small>`:g.some(x=>mem.get('n.'+x))?'<small>a mitges</small>':g.length>1?'<small>voteu junts en un mòbil</small>':''}</button>`}).join('')}</div></div>
 <div class="grana"><div class="w"><h2>Carta de tapes</h2><ul class="carta">${S.tapes.map(t=>`<li><b>${esc(t.nom)}</b>${esc(llista(t.equip))}</li>`).join('')}</ul></div></div>
 <div class="w normes"><div><h2>Normes</h2><ul>
 <li>Cada equip porta una tapa, i tots els comensals l'han de poder provar.</li>
@@ -293,17 +296,17 @@ function inici(){return `
 </ul></div><img src="img/cuiners.webp" width="1000" height="1329" alt="Dos cuiners amb ulleres; ella porta un barret de xef taronja"></div>`}
 
 function votar(){
-  const T=meves(); i=Math.min(i,T.length-1); const t=T[i], n=notes[t.id]||[], falten=T.filter(x=>!plena(x)).length, k=S.tapes.indexOf(t);
-  return `<div class="cap"><div><button data-surt class="alt" style="padding:4px 12px;min-height:44px" aria-label="Torna a l'inici">${esc(jo)} ✕</button><div class="punts">${T.map((x,j)=>`<button data-ves="${j}" class="${plena(x)?'ple':''}" ${j===i?'aria-current="step"':''} aria-label="Tapa ${j+1}: ${esc(x.nom)}">${j+1}</button>`).join('')}</div></div></div>
+  const T=meves(); i=Math.min(i,T.length-1); const t=T[i], falten=T.filter(x=>!plena(x)).length, k=S.tapes.indexOf(t);
+  return `<div class="cap"><div><button data-surt class="alt" style="padding:4px 12px;min-height:44px" aria-label="Torna a l'inici">${esc(qui.length>1?'Surt':qui[0])} ✕</button><div class="punts">${T.map((x,j)=>`<button data-ves="${j}" class="${plena(x)?'ple':''}" ${j===i?'aria-current="step"':''} aria-label="Tapa ${j+1}: ${esc(x.nom)}">${j+1}</button>`).join('')}</div></div></div>
 <div class="tapa"><div><h2 ${t.nom.length>40?'style="font-size:23px"':''}>${esc(t.nom)}</h2><p>${esc(llista(t.equip))}</p></div><img src="img/${DIB[k%6]}.webp" alt=""></div>
-${CATS.map(([nom,sub,c,o],q)=>`<fieldset class="cat ${o?'o':''}" style="--c:var(${c})"><div><b>${nom}</b> <span>${sub}</span><div class="notes" role="group" aria-label="${nom}">${[1,2,3,4,5].map(v=>`<button data-q="${q}" data-v="${v}" aria-pressed="${n[q]===v}" class="${n[q]>=v?'on':''}"><span>${v}</span></button>`).join('')}</div></div></fieldset>`).join('')}
+${CATS.map(([nom,sub,c,o],q)=>`<fieldset class="cat ${o?'o':''}" style="--c:var(${c})"><div><b>${nom}</b> <span>${sub}</span>${qui.map((p,pi)=>{const n=notes[p]?.[t.id]||[];return `${qui.length>1?`<p class="quivota">${esc(p)}</p>`:''}<div class="notes" role="group" aria-label="${nom}, ${esc(p)}">${[1,2,3,4,5].map(v=>`<button data-p="${pi}" data-q="${q}" data-v="${v}" aria-pressed="${n[q]===v}" class="${n[q]>=v?'on':''}"><span>${v}</span></button>`).join('')}</div>`}).join('')}</div></fieldset>`).join('')}
 <div class="peu">${err()}<button class="go" id="seg"></button>${T.length<S.tapes.length?`<p style="text-align:center">La tapa del teu equip no surt: no es pot votar.</p>`:''}</div>`}
 function boto(){const b=$('#seg');if(!b)return;const T=meves(),falten=T.filter(x=>!plena(x)).length,p=plena(T[i]);
-  b.textContent=!falten?'Envia els meus vots':p?'Següent tapa':'Puntua les quatre categories'; b.disabled=!p&&falten>0}
+  b.textContent=!falten?(qui.length>1?'Envia els vots de tots dos':'Envia els meus vots'):p?'Següent tapa':qui.length>1?'Falta puntuar algun de vosaltres':'Puntua les quatre categories'; b.disabled=!p&&falten>0}
 
-function gracies(){const m=S.gent.filter(n=>!S.votat.includes(n));return `<div class="w espera"><img src="img/ampolla.webp" alt=""><h2>Vot enviat, ${esc(jo)}!</h2>
-<p style="margin-top:10px">${S.rebuts.includes(jo)?'El Gianca ja el té. Guarda el secret fins al final!':'Deixa aquesta pàgina oberta fins que el mòbil del Gianca el rebi.'}</p><p class="gran">${S.votat.length} de ${S.gent.length}</p><p>${m.length?'Falten '+esc(llista(m)):'Ja ha votat tothom! Falta la revelació.'}</p>
-<button class="go" data-surt>${m.length?'Vota una altra persona':'Torna a l\'inici'}</button>${S.meus.includes(jo)?'<button class="alt" data-canvia>Canvia el meu vot</button>':''}</div>`}
+function gracies(){const m=S.gent.filter(n=>!S.votat.includes(n));return `<div class="w espera"><img src="img/ampolla.webp" alt=""><h2>${qui.length>1?'Vots enviats':'Vot enviat'}, ${esc(nomsQui())}!</h2>
+<p style="margin-top:10px">${qui.every(p=>S.rebuts.includes(p))?'El Gianca ja '+(qui.length>1?'els':'el')+' té. Guarda el secret fins al final!':'Deixa aquesta pàgina oberta fins que ho rebi el mòbil del Gianca.'}</p><p class="gran">${S.votat.length} de ${S.gent.length}</p><p>${m.length?'Falten '+esc(llista(m)):'Ja ha votat tothom! Falta la revelació.'}</p>
+<button class="go" data-surt>${m.length?'Vota una altra persona':'Torna a l\'inici'}</button>${qui.every(p=>S.meus.includes(p))?`<button class="alt" data-canvia>${qui.length>1?'Canvieu els vostres vots':'Canvia el meu vot'}</button>`:''}</div>`}
 
 function podi(){
   const P=S.podi, nou=P[0], G=Object.fromEntries(P.map(p=>[p.lloc,p]));
@@ -341,21 +344,22 @@ function pintaEditor(){ctl.innerHTML=`<div class="w"><h2>Tapes i equips</h2>${er
 document.addEventListener('input',e=>{const k=e.target.dataset?.tn;if(k!=null&&edita)edita[k].nom=e.target.value});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button'); if(!b||!S)return; const d=b.dataset, abans=segur; segur='';
-  if(d.nom){jo=d.nom;avis='';
-    if(S.votat.includes(jo)&&!S.meus.includes(jo)){avis=`Ja hi ha un vot de ${jo} fet des d'un altre mòbil. Si és un error, el Gianca el pot esborrar.`;pinta();$('.err')?.scrollIntoView({block:'center'});return}
-    if(S.votat.includes(jo)){vista='gracies'}else obreVot()
+  if(d.nom){qui=d.nom.split('+');avis='';const altre=qui.find(p=>S.votat.includes(p)&&!S.meus.includes(p));
+    if(altre){avis=`Ja hi ha un vot de ${altre} fet des d'un altre mòbil. Si és un error, el Gianca el pot esborrar.`;pinta();$('.err')?.scrollIntoView({block:'center'});return}
+    if(qui.every(p=>S.votat.includes(p))){vista='gracies'}else obreVot()
     pinta();boto();scrollTo(0,0)}
   else if('control' in d){ctl.scrollIntoView({behavior:'smooth'})}
   else if('surt' in d){vista='inici';avis='';pinta();scrollTo(0,0)}
   else if('canvia' in d){obreVot();pinta();boto();scrollTo(0,0)}
   else if(d.ves!=null){i=+d.ves;avis='';pinta();boto();scrollTo(0,0)}
-  else if(d.q!=null){const t=meves()[i];(notes[t.id]??=[0,0,0,0])[d.q]=+d.v;mem.set('n.'+jo,JSON.stringify(notes));
+  else if(d.q!=null){const t=meves()[i];p=qui[+d.p];((notes[p]??={})[t.id]??=[0,0,0,0])[d.q]=+d.v;mem.set('n.'+p,JSON.stringify(notes[p]));
     b.parentNode.querySelectorAll('button').forEach(x=>{const v=+x.dataset.v;x.classList.toggle('on',v<=+d.v);x.classList.toggle('just',x===b);x.setAttribute('aria-pressed',x===b)});
-    const p=document.querySelectorAll('.punts button')[i];p?.classList.toggle('ple',!!plena(t));boto()}
+    document.querySelectorAll('.punts button')[i]?.classList.toggle('ple',!!plena(t));boto()}
   else if(b.id==='seg'){const T=meves(),f=T.findIndex(x=>!plena(x));
     if(f>=0){const s=T.findIndex((x,j)=>j>i&&!plena(x));i=s>=0?s:f;pinta();boto();scrollTo(0,0);return}
-    b.disabled=true;b.textContent='Enviant…';const n=Object.fromEntries(T.map(x=>[x.id,notes[x.id]]));
-    if(await fes(()=>store.vota(jo,n))){mem.set('fet.'+jo,JSON.stringify(n));mem.del('n.'+jo);vista='gracies'}
+    b.disabled=true;b.textContent='Enviant…';let be=true;
+    for(const p of qui){const n=Object.fromEntries(T.map(x=>[x.id,notes[p][x.id]]));be=await fes(()=>store.vota(p,n));if(!be)break;mem.set('fet.'+p,JSON.stringify(n))}
+    if(be){qui.forEach(p=>mem.del('n.'+p));vista='gracies'}
     pinta();boto();if(!avis)scrollTo(0,0);else $('.err')?.scrollIntoView({block:'center'})}
   else if(d.pas!=null){await fes(()=>store.mana({op:'fase',fase:'podi',pas:+d.pas}));pintaControl()}
   else if('tanca' in d){if(S.votat.length<S.gent.length&&abans!=='tanca'){segur='tanca';return pintaControl()}vista='inici';await fes(()=>store.mana({op:'fase',fase:'podi',pas:0}));pintaControl()}
@@ -370,7 +374,7 @@ document.addEventListener('click',async e=>{
   else if('tdesa' in d){const T=edita.filter(t=>t.nom.trim());if(await fes(()=>store.mana({op:'tapes',tapes:T}))){edita=null;pinta()}else pintaEditor()}
   else if('tno' in d){edita=null;pintaControl()}
 });
-function obreVot(){notes={};try{notes=JSON.parse(mem.get('n.'+jo)||mem.get('fet.'+jo)||'{}')||{}}catch{}i=Math.max(0,meves().findIndex(t=>!plena(t)));vista='vota';if(!meves().length){vista='inici';avis='No hi ha cap tapa per votar.'}}
+function obreVot(){notes={};for(const p of qui){try{notes[p]=JSON.parse(mem.get('n.'+p)||mem.get('fet.'+p)||'{}')||{}}catch{notes[p]={}}}i=Math.max(0,meves().findIndex(t=>!plena(t)));vista='vota';if(!meves().length){vista='inici';avis='No hi ha cap tapa per votar.'}}
 
 store.engega(rep,mal=>{if(mal&&!S)app.innerHTML='<div class="w"><h2>No hi ha connexió</h2><p style="margin-top:12px">Es torna a provar sol. Si no va, comprova el wifi o les dades i torna a obrir l\'enllaç.</p></div>'});
 }
