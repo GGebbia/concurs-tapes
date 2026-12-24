@@ -190,50 +190,61 @@ const C={async prepara(){
     return JSON.parse(td.decode(await X.decrypt({name:'AES-GCM',iv:de64(m.iv)},k,de64(m.c))))},
   signa:async d=>a64(await X.sign(SH,C.ks,te.encode(d))), val:(d,s)=>X.verify(SH,C.ps,de64(s),te.encode(d))};
 
+/* Els serveis només passen missatges, no els guarden. Per això cada mòbil desa una còpia
+   de tot (vots xifrats i ordres signades) i, amb «hola», es passen el que els falti. */
+const ESPERA=location.hostname==='localhost'?4000:9000;
 const store={
-  ctl:{v:0,fase:'vot',pas:0,tapes:TAPES,treu:[],llocs:0,podi:[],tots:null}, w:{}, vots:{}, clients:[],
+  ctl:{v:0,ep:0,fase:'vot',pas:0,tapes:TAPES,treu:[],llocs:0,podi:[],tots:null}, ctlraw:null, w:{}, vots:{}, clients:[], vist:{}, teGianca:new Set(), jo:ale(6), fils:{},
   get admin(){return !!C.ks},
-  vista(){const n=Object.keys(this.w).map(Number);return{fase:this.ctl.fase,pas:this.ctl.pas,tapes:this.ctl.tapes,gent:GENT,votat:GENT.filter((_,i)=>n.includes(i)),meus:GENT.filter((_,i)=>this.w[i]?.dev===dev),llocs:this.ctl.llocs,podi:this.ctl.podi,tots:this.ctl.tots,admin:this.admin}},
-  envia(sub,cos){ /* n'hi ha prou que un dels dos serveis ho confirmi */
-    const b=JSON.stringify(cos);
-    return new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('No hi ha connexió. Torna-ho a provar.')),9000);
-      this.clients.forEach(c=>c.publish(T_BASE+'/'+sub,b,{qos:1,retain:true},e=>{if(!e){clearTimeout(t);ok()}}))})},
-  neteja(){const treu=new Set(this.ctl.treu);for(const o of[this.w,this.vots])for(const i in o)if(treu.has(o[i].id))delete o[i];
-    for(const n of GENT){const m=JSON.parse(mem.get('meu.'+n)||'null');if(m&&treu.has(m.id))mem.del('meu.'+n)}},
-  async rep(tema,cos){
-    let m;try{m=JSON.parse(td.decode(cos))}catch{return}
-    if(tema.endsWith('/ctl')){
-      if(typeof m.d!=='string'||!(await C.val(m.d,m.s).catch(()=>false)))return;
-      const d=JSON.parse(m.d);if(d.v<=this.ctl.v)return;this.ctl=d;mem.set('ctl',JSON.stringify(m));this.neteja();return this.avisa()}
-    const i=+tema.split('/').pop();
-    if(!GENT[i]||typeof m.id!=='string'||typeof m.dev!=='string'||this.ctl.treu.includes(m.id))return;
-    const a=this.w[i];if(a&&(a.dev!==m.dev||a.ts>=m.ts))return;
-    if(this.admin){let x;try{x=await C.obre(m)}catch{return}
-      if(x.i!==i||x.id!==m.id||x.dev!==m.dev||!x.notes||Object.values(x.notes).some(n=>!Array.isArray(n)||n.length!==4||n.some(v=>!Number.isInteger(v)||v<1||v>5)))return;
-      this.vots[i]={id:m.id,dev:m.dev,ts:m.ts,notes:x.notes};mem.set('vots',JSON.stringify(this.vots))}
-    this.w[i]={id:m.id,dev:m.dev,ts:m.ts};this.avisa()},
+  vista(){return{fase:this.ctl.fase,pas:this.ctl.pas,ep:this.ctl.ep,tapes:this.ctl.tapes,gent:GENT,votat:GENT.filter((_,i)=>this.w[i]),meus:GENT.filter((_,i)=>this.w[i]?.dev===dev),
+    rebuts:GENT.filter((_,i)=>this.w[i]&&this.teGianca.has(this.w[i].id)),llocs:this.ctl.llocs,podi:this.ctl.podi,tots:this.ctl.tots,admin:this.admin}},
+  diu(sub,cos){const b=typeof cos==='string'?cos:JSON.stringify(cos);
+    return new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('No hi ha connexió. Torna-ho a provar.')),ESPERA);
+      this.clients.forEach(c=>{if(c.connected)c.publish(T_BASE+'/'+sub,b,{qos:1},e=>{if(!e){clearTimeout(t);ok()}})})})},
+  viu(m){return m.ts>this.ctl.ep&&!this.ctl.treu.includes(m.id)},
+  desa(){mem.set('w',JSON.stringify(this.w))},
+  neteja(){let c=0;for(const i in this.w)if(!this.viu(this.w[i])){delete this.w[i];delete this.vots[i];c=1}if(c)this.desa()},
+  guanya(a,b){return a.dev===b.dev?b.ts>a.ts:(b.t0<a.t0||(b.t0===a.t0&&b.dev<a.dev))},
+  async rep(sub,m){
+    if(sub==='hola')return this.hola(m);
+    if(sub==='ctl'){
+      if(typeof m.d!=='string')return;const d=JSON.parse(m.d);this.vist['c'+d.v]=Date.now();
+      if(d.v<=this.ctl.v||!(await C.val(m.d,m.s).catch(()=>false)))return;
+      if(d.ep!==this.ctl.ep&&this.ctl.v)GENT.forEach(n=>{mem.del('n.'+n);mem.del('fet.'+n)});
+      this.ctl=d;this.ctlraw=m;mem.set('ctl',JSON.stringify(m));this.neteja();return this.avisa()}
+    const i=+sub.slice(4);
+    if(!GENT[i]||typeof m.id!=='string'||typeof m.dev!=='string'||typeof m.ts!=='number'||typeof m.t0!=='number'||typeof m.c!=='string'||m.c.length>6000)return;
+    this.vist[m.id]=Date.now(); if(!this.viu(m))return;
+    const a=this.w[i]; if(a&&(a.id===m.id||!this.guanya(a,m)))return;
+    if(this.admin&&!await this.llegeix(i,m))return;
+    this.w[i]=m;this.desa();if(this.admin){this.teGianca.add(m.id);this.saluda(300)}this.avisa()},
+  async llegeix(i,m){let x;try{x=await C.obre(m)}catch{return false}
+    if(x.i!==i||x.id!==m.id||x.dev!==m.dev||x.ts!==m.ts||x.t0!==m.t0||!x.notes||Object.values(x.notes).some(n=>!Array.isArray(n)||n.length!==4||n.some(v=>!Number.isInteger(v)||v<1||v>5)))return false;
+    this.vots[i]={notes:x.notes};return true},
+  saluda(ms=0){clearTimeout(this.fils.h);this.fils.h=setTimeout(()=>{this.diu('hola',{de:this.jo,g:this.admin,v:this.ctl.v,w:Object.fromEntries(Object.entries(this.w).map(([i,m])=>[i,m.id]))}).catch(()=>{});this.saluda(8000+Math.random()*4000)},ms)},
+  hola(h){if(h.de===this.jo||!h.w)return; if(h.g){const n=this.teGianca.size;Object.values(h.w).forEach(x=>this.teGianca.add(x));if(this.teGianca.size!==n)this.avisa()}
+    /* li dono el que no té; si un altre se m'avança, callo */
+    const dona=(clau,sub,m)=>{if(this.fils[clau])return;const t=Date.now();this.fils[clau]=setTimeout(()=>{delete this.fils[clau];if(!(this.vist[clau]>t))this.diu(sub,m).catch(()=>{})},30+Math.random()*500)};
+    if(this.ctlraw&&!(h.v>=this.ctl.v))dona('c'+this.ctl.v,'ctl',this.ctlraw);
+    if(h.v>this.ctl.v)this.saluda(100+Math.random()*400);
+    else for(const i in this.w)if(h.w[i]!==this.w[i].id)dona(this.w[i].id,'vot/'+i,this.w[i])},
   avisa(){if(this.llest)this.fn(this.vista())},
   async engega(fn,mal){this.fn=fn;
     if(!X){app.innerHTML='<div class="w"><h2>Obre-la al navegador</h2><p style="margin-top:12px">Aquest visor no pot xifrar els vots. Obre l\'enllaç amb Chrome o Safari.</p></div>';return}
     await C.prepara();
-    const g=JSON.parse(mem.get('ctl')||'null');if(g)await this.rep('/ctl',te.encode(JSON.stringify(g)));
-    if(this.admin){this.vots=JSON.parse(mem.get('vots')||'{}');for(const i in this.vots){const v=this.vots[i];this.w[i]={id:v.id,dev:v.dev,ts:v.ts}}}
-    this.neteja();
-    let cua=Promise.resolve(), primer=true; setTimeout(()=>{if(primer)mal(true)},9000);
-    for(const u of SERVEIS){const c=mqtt.connect(u,{clientId:'ct'+ale(9),clean:true,keepalive:30,reconnectPeriod:2500,connectTimeout:9000});this.clients.push(c);
-      c.on('message',(t,b)=>{cua=cua.then(()=>this.rep(t,b)).catch(()=>{})});
+    try{const g=JSON.parse(mem.get('ctl')||'null');if(g)await this.rep('ctl',g);
+      for(const [i,m] of Object.entries(JSON.parse(mem.get('w')||'{}')))await this.rep('vot/'+i,m)}catch{}
+    let cua=Promise.resolve(), primer=true; setTimeout(()=>{if(primer)mal(true)},ESPERA);
+    for(const u of SERVEIS){const c=mqtt.connect(u,{clientId:'ct'+ale(9),clean:true,keepalive:25,reconnectPeriod:2000,connectTimeout:12000});this.clients.push(c);
+      c.on('message',(t,b)=>{cua=cua.then(()=>this.rep(t.slice(T_BASE.length+1),JSON.parse(td.decode(b)))).catch(()=>{})});
       c.on('error',()=>{});
-      c.on('connect',()=>c.subscribe([T_BASE+'/ctl',T_BASE+'/vot/+'],{qos:1},()=>setTimeout(async()=>{
-        await cua; if(primer){primer=false;this.llest=true;this.avisa()}
-        /* si el servei ha perdut res, cada mòbil hi torna a posar el que sap */
-        const g=mem.get('ctl');if(g&&JSON.parse(JSON.parse(g).d).v===this.ctl.v)c.publish(T_BASE+'/ctl',g,{qos:1,retain:true});
-        GENT.forEach((n,i)=>{const m=mem.get('meu.'+n);if(m&&this.w[i]?.id!==JSON.parse(m).id&&(!this.w[i]||this.w[i].dev===dev))c.publish(T_BASE+'/vot/'+i,m,{qos:1,retain:true})})
-      },1300)))}
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.clients.forEach(c=>{if(!c.connected)c.reconnect()})})},
-  async vota(nom,notes){const i=GENT.indexOf(nom),id=ale(8),ts=Date.now(),m={id,dev,ts,...await C.tanca({i,id,dev,notes})};
+      c.on('connect',()=>c.subscribe(T_BASE+'/#',{qos:1},()=>{this.saluda(0);if(primer)setTimeout(async()=>{await cua;if(primer){primer=false;this.llest=true;this.avisa()}},1300)}))}
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden){this.clients.forEach(c=>{if(!c.connected)c.reconnect()});this.saluda(200)}})},
+  async vota(nom,notes){const i=GENT.indexOf(nom),a=this.w[i],id=ale(8),ts=Date.now(),t0=a?.dev===dev?a.t0:ts;
     if(this.ctl.fase!=='vot')throw new Error('La votació ja està tancada.');
-    if(this.w[i]&&this.w[i].dev!==dev)throw new Error('Ja hi ha un vot de '+nom+' fet des d\'un altre mòbil.');
-    await this.envia('vot/'+i,m);mem.set('meu.'+nom,JSON.stringify(m));await this.rep('/vot/'+i,te.encode(JSON.stringify(m)));return this.vista()},
+    if(a&&a.dev!==dev)throw new Error('Ja hi ha un vot de '+nom+' fet des d\'un altre mòbil.');
+    const m={id,dev,ts,t0,...await C.tanca({i,id,dev,ts,t0,notes})};
+    await this.diu('vot/'+i,m);await this.rep('vot/'+i,m);return this.vista()},
   classifica(tapes){
     const f=[];for(const t of tapes){const n=Object.entries(this.vots).filter(([i,x])=>x.notes[t.id]&&!t.equip.includes(GENT[i])).map(([,x])=>x.notes[t.id]);
       if(n.length){const cat=[0,1,2,3].map(k=>n.reduce((a,b)=>a+b[k],0)/n.length);f.push({nom:t.nom,equip:t.equip,cat,nota:cat.reduce((a,b)=>a+b)/4})}}
@@ -244,11 +255,11 @@ const store={
     const n={...this.ctl};
     if(o.op==='tapes')n.tapes=o.tapes;
     if(o.op==='esborra')n.treu=[...n.treu,this.w[GENT.indexOf(o.nom)]?.id].filter(Boolean);
-    if(o.op==='zero'){n.treu=[...n.treu,...Object.values(this.w).map(x=>x.id)];o={op:'fase',fase:'vot',pas:0}}
+    if(o.op==='zero'){n.ep=Date.now();n.treu=[];o={op:'fase',fase:'vot',pas:0}}
     if(o.op==='fase'){n.fase=o.fase;n.pas=o.pas;const g=o.fase==='podi'?this.classifica(n.tapes):[],p=g.slice(0,3);
       n.llocs=p.length;n.podi=o.pas?p.slice(Math.max(0,p.length-o.pas)):[];n.tots=o.fase==='podi'&&p.length&&o.pas>=p.length?g:null}
     n.v=Math.max(this.ctl.v+1,Date.now());const d=JSON.stringify(n),m={d,s:await C.signa(d)};
-    await this.envia('ctl',m);await this.rep('/ctl',te.encode(JSON.stringify(m)));return this.vista()}};
+    await this.diu('ctl',m);await this.rep('ctl',m);return this.vista()}};
 
 /* ---------- estat de la pantalla ---------- */
 let S=null, ultim='', vista='inici', jo='', notes={}, i=0, avis='', segur='', edita=null, enviant=false;
@@ -256,7 +267,7 @@ const meves=()=>S.tapes.filter(t=>!t.equip.includes(jo));
 const plena=t=>{const n=notes[t.id];return n&&[0,1,2,3].every(k=>n[k])};
 function rep(d){const s=JSON.stringify(d);if(s===ultim)return;const abans=S;S=d;ultim=s;
   if(S.fase==='podi'&&(abans?.fase!=='podi'||abans.pas!==S.pas)){edita=null;pinta();scrollTo(0,0);return}
-  if(abans?.fase==='podi'&&S.fase==='vot')vista='inici';
+  if((abans?.fase==='podi'&&S.fase==='vot')||(abans&&abans.ep!==S.ep)){vista='inici';notes={};avis=''}
   if(vista==='vota'&&abans&&JSON.stringify(abans.tapes)===JSON.stringify(S.tapes)&&S.fase==='vot')return pintaControl();
   pinta()}
 async function fes(p){if(enviant)return false;enviant=true;try{rep(await p());avis='';return true}catch(e){avis=e.message==='Failed to fetch'?'No hi ha connexió. Torna-ho a provar.':(e.message||'No ha funcionat. Torna-ho a provar.');return false}finally{enviant=false}}
@@ -289,7 +300,7 @@ function boto(){const b=$('#seg');if(!b)return;const T=meves(),falten=T.filter(x
   b.textContent=!falten?'Envia els meus vots':p?'Següent tapa':'Puntua les quatre categories'; b.disabled=!p&&falten>0}
 
 function gracies(){const m=S.gent.filter(n=>!S.votat.includes(n));return `<div class="w espera"><img src="img/ampolla.webp" alt=""><h2>Vot enviat, ${esc(jo)}!</h2>
-<p style="margin-top:10px">Guarda el secret fins al final.</p><p class="gran">${S.votat.length} de ${S.gent.length}</p><p>${m.length?'Falten '+esc(llista(m)):'Ja ha votat tothom! Falta la revelació.'}</p>
+<p style="margin-top:10px">${S.rebuts.includes(jo)?'El Gianca ja el té. Guarda el secret fins al final!':'Deixa aquesta pàgina oberta fins que el mòbil del Gianca el rebi.'}</p><p class="gran">${S.votat.length} de ${S.gent.length}</p><p>${m.length?'Falten '+esc(llista(m)):'Ja ha votat tothom! Falta la revelació.'}</p>
 <button class="go" data-surt>${m.length?'Vota una altra persona':'Torna a l\'inici'}</button>${S.meus.includes(jo)?'<button class="alt" data-canvia>Canvia el meu vot</button>':''}</div>`}
 
 function podi(){
@@ -309,14 +320,14 @@ function pintaControl(){
   ctl.classList.toggle('barra',S.fase==='podi');
   let h;
   if(S.fase==='podi'){const q=S.llocs-S.pas;
-    h=`<h2>Control del Gianca</h2>${q>0?`<button class="go" data-pas="${S.pas+1}">Revela el ${ORD[q]} lloc</button>`:'<p>Ja està tot revelat. Bon Nadal!</p>'}<div class="fila">${S.pas?`<button class="alt" data-pas="${S.pas-1}">Un pas enrere</button>`:''}<button class="alt" data-obre>Reobre la votació</button></div>`}
+    h=`<h2>Control del Gianca</h2>${q>0?`<button class="go" data-pas="${S.pas+1}">Revela el ${ORD[q]} lloc</button>`:'<p>Ja està tot revelat. Bon Nadal!</p>'}<div class="fila">${S.pas?`<button class="alt" data-pas="${S.pas-1}">Un pas enrere</button>`:''}<button class="alt" data-obre>Reobre la votació</button>${q>0?'':`<button class="alt" data-zero>${segur==='zero'?'Segur? Esborra tots els vots':'Reinicia-ho tot'}</button>`}</div>`}
   else h=`<h2>Control del Gianca</h2><p>Han votat <b>${S.votat.length} de ${S.gent.length}</b>. ${m.length?'Falten '+esc(llista(m))+'.':'Ja hi són tots.'}</p>
 <button class="go" data-tanca ${S.votat.length?'':'disabled'}>${segur==='tanca'?`Falten ${m.length} vots. Toca un altre cop per tancar`:'Tanca la votació i comença el podi'}</button>
 ${`<div id="qr" role="img" aria-label="Codi QR per votar"></div><button class="alt" data-copia>Copia l'enllaç per votar</button>`}
 <button class="alt" data-edita>Canvia tapes o equips</button>
 ${S.votat.length?`<details id="dv"><summary>Esborra un vot</summary><p style="margin-bottom:10px">Toca el nom dues vegades. Podrà tornar a votar.</p><div class="xips">${S.votat.map(n=>`<button data-treu="${esc(n)}">${segur==='v'+n?'Segur? ':''}${esc(n)}</button>`).join('')}</div></details>`:''}
 ${'<details id="dm"><summary>Porta el control a un altre mòbil</summary><p>Copia aquest enllaç només per a tu: qui el tingui pot revelar el podi.</p><button class="alt" style="width:100%;margin-top:10px" data-copiaclau>Copia l\'enllaç de control</button></details>'}
-<details id="dz"><summary>Comença de zero</summary><button class="alt" style="width:100%" data-zero>${segur==='zero'?'Segur? Toca per esborrar tots els vots':'Esborra tots els vots'}</button></details>`;
+<button class="alt" data-zero>${segur==='zero'?'Segur? Toca per esborrar tots els vots':'Reinicia-ho tot'}</button>`;
   ctl.innerHTML=`<div class="w">${err()}${h}</div>`;
   obert.forEach(x=>{const d=document.getElementById(x);if(d)d.open=true});
   const q=$('#qr'); if(q){if(window.qrcode){const c=qrcode(0,'M');c.addData(url);c.make();q.innerHTML=c.createSvgTag({cellSize:4,margin:0,scalable:true})}else q.hidden=true}}
